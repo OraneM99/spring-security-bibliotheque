@@ -1,0 +1,23 @@
+meta {
+  name: login
+  type: http
+  seq: 8
+}
+
+post {
+  url: http://localhost:8080/api/auth/login
+  body: json
+  auth: inherit
+}
+
+body:json {
+  // {
+  //   "username" : "admin",
+  //   "password" : "securepassword123"
+  // }
+  
+  {
+    "username" : "user",
+    "password" : "securepassword"
+  }
+}

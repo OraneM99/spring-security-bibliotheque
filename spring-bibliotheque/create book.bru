@@ -1,0 +1,34 @@
+meta {
+  name: create book
+  type: http
+  seq: 3
+}
+
+post {
+  url: http://localhost:8080/api/books
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJhZG1pbiIsImlhdCI6MTc4NzgyMzU3MiwiZXhwIjoxNzg3ODI3MTcyfQ._35iabieoyNPSEiLfiPcU2rBZJtULJwzfkNLQ8-QWiqfBesd-fdGDYWnBVdKbV1EFdLdVKQCPrjsQRS87G25Pg
+}
+
+body:json {
+  [
+    {
+      "titre" : "Fauves",
+      "auteur" : "Mélissa Da Costa",
+      "categorie" : "Broché",
+      "anneePublication" : 2026,
+      "nbExemplaire" : 3
+    },
+    {
+      "titre" : "Carrie",
+      "auteur" : "Stephen King",
+      "categorie" : "Broché",
+      "anneePublication" : 1974,
+      "nbExemplaire" : 5
+    }
+  ]
+}
