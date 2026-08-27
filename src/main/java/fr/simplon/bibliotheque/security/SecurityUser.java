@@ -34,6 +34,7 @@ public class SecurityUser implements UserDetails {
     }
 
     @Override
+    @NonNull
     public String getUsername() {
         return user.getUsername();
     }
