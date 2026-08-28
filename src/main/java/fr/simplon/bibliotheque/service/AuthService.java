@@ -2,7 +2,7 @@ package fr.simplon.bibliotheque.service;
 
 import fr.simplon.bibliotheque.entity.User;
 import fr.simplon.bibliotheque.repository.UserRepository;
-import fr.simplon.bibliotheque.security.SecurityUser;
+import fr.simplon.bibliotheque.security.CustomUserDetails;
 import lombok.AllArgsConstructor;
 import org.jspecify.annotations.NonNull;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -22,11 +22,11 @@ public class AuthService implements UserDetailsService {
     @NonNull
     public UserDetails loadUserByUsername(@NonNull String username) throws UsernameNotFoundException {
         return userRepository.findByUsername(username)
-                .map(SecurityUser::new)
+                .map(CustomUserDetails::new)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
     }
 
-    public void createUser(String username, String rawPassword, String role) {
+    public User createUser(String username, String rawPassword, String role) {
 
         if (userRepository.existsByUsername(username)) {
             throw new IllegalArgumentException("Ce nom d'utilisateur est déjà pris.");
@@ -36,6 +36,6 @@ public class AuthService implements UserDetailsService {
         user.setUsername(username);
         user.setPassword(passwordEncoder.encode(rawPassword));
         user.setRole(role);
-        userRepository.save(user);
+        return userRepository.save(user);
     }
 }

@@ -14,9 +14,9 @@ import java.util.List;
  * Classe qui sert d'adapteur à mon entité métier User
  */
 @AllArgsConstructor
-public class SecurityUser implements UserDetails {
+public class CustomUserDetails implements UserDetails {
 
-    private final User user;
+    private transient User user;
 
     @Override
     @NonNull

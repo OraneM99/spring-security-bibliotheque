@@ -1,7 +1,6 @@
 package fr.simplon.bibliotheque;
 
 import fr.simplon.bibliotheque.controller.AuthController;
-import fr.simplon.bibliotheque.controller.BookController;
 import fr.simplon.bibliotheque.entity.Book;
 import fr.simplon.bibliotheque.entity.User;
 import fr.simplon.bibliotheque.repository.BookRepository;
@@ -30,9 +29,6 @@ class BibliothequeApplicationTests {
 
 	@Autowired
 	private AuthController authController;
-
-	@Autowired
-	private BookController bookController;
 
 	@Autowired
 	private BookRepository bookRepository;
@@ -67,7 +63,7 @@ class BibliothequeApplicationTests {
 	// Utilisateur USER peut consulter les livres
 	@Test
 	@WithMockUser(authorities = { "ROLE_USER" })
-	public void shouldAllowAuthenticatedUserToAccessBooks() throws Exception {
+	void shouldAllowAuthenticatedUserToAccessBooks() throws Exception {
 		this.mvc.perform(get("/api/books"))
 				.andDo(print())
 				.andExpect(status().isOk());
@@ -76,7 +72,7 @@ class BibliothequeApplicationTests {
 	// Utilisateur USER ne peut pas supprimer un livre
 	@Test
 	@WithMockUser(authorities = { "ROLE_USER" })
-	public void shouldNotAllowAuthenticatedUserToDeleteBooks() throws Exception {
+	void shouldNotAllowAuthenticatedUserToDeleteBooks() throws Exception {
 		this.mvc.perform(delete("/api/books/{id}", bookId))
 				.andDo(print())
 				.andExpect(status().isForbidden());
@@ -85,7 +81,7 @@ class BibliothequeApplicationTests {
 	// Utilisateur ADMIN peut créer un livre
 	@Test
 	@WithMockUser(authorities = { "ROLE_ADMIN" })
-	public void shouldAllowAuthenticatedAdminToCreateBooks() throws Exception {
+	void shouldAllowAuthenticatedAdminToCreateBooks() throws Exception {
 		String newBook = """
             {
               "titre" : "Carrie",
@@ -106,7 +102,7 @@ class BibliothequeApplicationTests {
 	// Utilisateur ADMIN peut modifier un livre
 	@Test
 	@WithMockUser(authorities = { "ROLE_ADMIN" })
-	public void shouldAllowAuthenticatedAdminToModifyBooks() throws Exception {
+	void shouldAllowAuthenticatedAdminToModifyBooks() throws Exception {
 
 		String bookToModify = """
 				{
@@ -128,7 +124,7 @@ class BibliothequeApplicationTests {
 	// Utilisateur ADMIN peut supprimer un livre
 	@Test
 	@WithMockUser(authorities = { "ROLE_ADMIN" })
-	public void shouldAllowAuthenticatedAdminToDeleteBooks() throws Exception {
+	void shouldAllowAuthenticatedAdminToDeleteBooks() throws Exception {
 		this.mvc.perform(delete("/api/books/{id}", bookId))
 				.andDo(print())
 				.andExpect(status().isOk());
@@ -139,7 +135,7 @@ class BibliothequeApplicationTests {
 	// — la création de l'utilisateur
 	// — que le mot de passe n'est pas enregistré en clair.
 	@Test
-	public void shouldAllowUserToRegister() throws Exception {
+	void shouldAllowUserToRegister() throws Exception {
 		String rawPassword = "securepassword";
 
 		String newUser = """
@@ -164,7 +160,7 @@ class BibliothequeApplicationTests {
 	// POST /api/auth/login :
 	// — identifiants valides : un JWT est retourné
 	@Test
-	public void shoudlReturnTokenJWT() throws Exception {
+	void shoudlReturnTokenJWT() throws Exception {
 
 		String newUser = """
 				{
@@ -185,7 +181,7 @@ class BibliothequeApplicationTests {
 	// POST /api/auth/login :
 	// — identifiants invalides : la connexion est refusée
 	@Test
-	public void shouldNotReturnTokenJwt() throws Exception {
+	void shouldNotReturnTokenJwt() throws Exception {
 
 		String newUser = """
 				{

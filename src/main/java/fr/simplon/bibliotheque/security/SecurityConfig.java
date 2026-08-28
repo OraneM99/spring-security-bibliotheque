@@ -1,6 +1,7 @@
 package fr.simplon.bibliotheque.security;
 
 import fr.simplon.bibliotheque.service.AuthService;
+import org.springframework.beans.factory.BeanInitializationException;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -76,25 +77,29 @@ public class SecurityConfig {
      * Définit les règles globales de sécurité HTTP de l'application
      * — les routes publiques et celles qui nécessitent une authentification
      * — gérer les CORS, CSRF, sessions, etc.
-     *
+     * <p>
      * Configuration le plus haut niveau qui orchestre tout le reste.
      */
     @Bean
-    @SuppressWarnings("java:S4502") // CSRF non pertinent : authentification stateless par JWT, pas de cookie de session
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationFilter jwtFilter) throws Exception {
-        return http
-                .csrf(AbstractHttpConfigurer::disable)
-                .cors(Customizer.withDefaults())
-                .sessionManagement(session -> session
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/login", "/api/auth/register").permitAll()
-                        .requestMatchers(HttpMethod.GET, BOOK_URL).hasAuthority(USER_ROLE)
-                        .requestMatchers(HttpMethod.POST, BOOK_URL).hasAuthority(ADMIN_ROLE)
-                        .requestMatchers(HttpMethod.PUT, BOOK_URL).hasAuthority(ADMIN_ROLE)
-                        .requestMatchers(HttpMethod.DELETE, BOOK_URL).hasAuthority(ADMIN_ROLE)
-                        .anyRequest().authenticated())
-                .build();
+    @SuppressWarnings("java:S4502") // CSRF non pertinent : authentification par JWT, pas de cookie de session
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationFilter jwtFilter) {
+        try {
+            return http
+                    .csrf(AbstractHttpConfigurer::disable)
+                    .cors(Customizer.withDefaults())
+                    .sessionManagement(session -> session
+                            .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                    .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+                    .authorizeHttpRequests(auth -> auth
+                            .requestMatchers("/api/auth/login", "/api/auth/register").permitAll()
+                            .requestMatchers(HttpMethod.GET, BOOK_URL).hasAuthority(USER_ROLE)
+                            .requestMatchers(HttpMethod.POST, BOOK_URL).hasAuthority(ADMIN_ROLE)
+                            .requestMatchers(HttpMethod.PUT, BOOK_URL).hasAuthority(ADMIN_ROLE)
+                            .requestMatchers(HttpMethod.DELETE, BOOK_URL).hasAuthority(ADMIN_ROLE)
+                            .anyRequest().authenticated())
+                    .build();
+        } catch (Exception e) {
+            throw new BeanInitializationException("Échec de configuration de la chaîne de sécurité", e);
+        }
     }
 }
